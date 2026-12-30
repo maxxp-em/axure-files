@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>场馆设置优化 - 恒系列</title>
+<style>
+  :root{--line:#dfe3ea;--bg:#f3f5f8;--txt:#2b3140;--sub:#6a7080;--blue:#3b6ff0;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:13px;color:var(--txt);background:var(--bg);}
+  button{font-family:inherit;}
+  .row{display:flex;padding:7px 0;align-items:flex-start;}
+  .label{width:220px;flex-shrink:0;text-align:right;padding:5px 12px 0 0;color:#40465a;}
+  .field{flex:1;min-width:0;}
+  input[type=text],input[type=number],input[type=date],select{border:1px solid #c9ced8;border-radius:2px;padding:5px 7px;font-size:12.5px;color:var(--txt);background:#fff;}
+  .hint{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.6;}
+  /* ===== 场馆选择组件 ===== */
+  .vp{position:relative;}
+  .vp-line{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .pill{display:inline-flex;align-items:stretch;border:1px solid #c9ced8;border-radius:3px;background:#fff;height:28px;}
+  .pill:hover{border-color:var(--blue);} .pill.open{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,111,240,.18);}
+  .pill label{display:flex;align-items:center;padding:0 3px 0 7px;cursor:pointer;}
+  .pill button{border:0;background:none;padding:0 6px 0 2px;cursor:pointer;font-size:12.5px;color:var(--txt);display:flex;align-items:center;gap:5px;}
+  .pill .n{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;}
+  .pill .car{width:0;height:0;border:4px solid transparent;border-top-color:#9aa1b0;border-bottom:0;}
+  .pill.full{background:#eef3ff;border-color:#b3c7fa;}
+  .pill.part{background:#fff8ea;border-color:#ecc97f;} .pill.part .n{color:#8a5a00;font-weight:600;}
+  .pill button:focus-visible{outline:none;} .pill:has(button:focus-visible){border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,111,240,.18);}
+  .vp input[type=checkbox]{margin:0;width:14px;height:14px;accent-color:var(--blue);cursor:pointer;}
+  .vp input.vp-q{width:104px;height:24px;padding:2px 7px;font-size:12px;}
+  .vp-foot{display:flex;gap:14px;align-items:center;margin-top:6px;} .vp-tools{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .lnk{border:0;background:none;padding:2px 0;color:var(--blue);cursor:pointer;font-size:12px;}
+  .lnk:hover{text-decoration:underline;}
+  .vp-all{display:flex;gap:10px;margin-left:4px;}
+  .vp-sum{font-size:12px;} .vp-sum b{font-variant-numeric:tabular-nums;}
+  .pop{position:absolute;z-index:30;width:470px;max-width:100%;background:#fff;border:1px solid #c3c9d6;border-radius:4px;box-shadow:0 6px 22px rgba(30,40,70,.18);}
+  .pop[hidden]{display:none;}
+  .pop-h{display:flex;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);} .pop-h b{margin-right:auto;}
+  .pop-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:2px 6px;padding:8px;max-height:270px;overflow:auto;}
+  .pop-b label{display:flex;align-items:center;gap:6px;padding:4px;border-radius:2px;cursor:pointer;} .pop-b label:hover{background:#f3f6fd;}
+  .pop-b .e{padding:8px;color:var(--sub);grid-column:1/-1;}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+
+  /* ===== 页面排版 ===== */
+  .wrap{max-width:1280px;margin:0 auto;padding:18px 20px 30px;}
+  .plan{margin-bottom:30px;}
+  h2{margin:0 0 10px;font-size:16px;font-weight:600;} h2 span{margin-left:10px;font-size:13px;font-weight:400;color:var(--sub);}
+  .card{background:#fff;border:1px solid var(--line);padding:14px 18px;}
+  .note{background:#e9edf4;border:1px solid var(--line);padding:10px 18px 12px;line-height:1.85;font-size:12.5px;color:#4a5265;}
+  .plan .note{border-top:0;} .note b{color:var(--txt);} .note ol{margin:0;padding-left:18px;}
+  /* ===== 方案1 ===== */
+  .p1{background:#fff;border:1px solid #4f9384;color:#222;font:12px/1.6 Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;}
+  .p1 h3{margin:0;padding:6px 10px;font-size:13px;background:#8c9fc3;}
+  .p1 table{width:100%;border-collapse:collapse;}
+  .p1 th,.p1 td{border-top:1px solid #e6e8dc;padding:7px 8px;vertical-align:top;text-align:left;}
+  .p1 th{width:168px;text-align:right;white-space:nowrap;border-right:1px solid #e6e8dc;line-height:22px;}
+  .p1 th i{display:inline-block;width:14px;height:14px;line-height:14px;margin-right:5px;border-radius:50%;background:#36a336;color:#fff;font-size:10px;font-style:normal;text-align:center;}
+  .p1 th p{margin:4px 0 0;color:#666;font-weight:400;line-height:1.5;white-space:normal;}
+  .p1 .type{display:flex;padding:1px 0;line-height:22px;} .p1 .type b{width:34px;flex:none;} .p1 .type .ops{flex:none;margin-right:10px;}
+  .p1 .ops button{font-size:12px;line-height:18px;padding:0 6px;margin:0 4px 0 0;} .p1 th .ops button{margin:0 0 0 4px;}
+  .p1 .list label{display:inline-block;white-space:nowrap;margin-right:10px;} .p1 .list input{margin:0 3px 0 0;vertical-align:-2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="plan" id="plan1">
+    <h2>方案1<span>原生勾选框，按类型分行</span></h2>
+    <div class="p1"><h3>1.基本信息</h3>
+    <table>
+      <tr data-group><th><i>?</i>出款流水场馆：<div class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></div><p>在所选场馆的投注，可用于完成彩金的出款流水要求</p></th><td>
+        <div class="type" data-group><b>体育</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="自营体育" checked>自营体育</label><label><input type="checkbox" name="venue_withdraw[]" value="IM体育" checked>IM体育</label><label><input type="checkbox" name="venue_withdraw[]" value="熊猫体育" checked>熊猫体育</label><label><input type="checkbox" name="venue_withdraw[]" value="FB体育" checked>FB体育</label></span></div>
+        <div class="type" data-group><b>真人</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="瓦力真人" checked>瓦力真人</label><label><input type="checkbox" name="venue_withdraw[]" value="CHOICE真人(PA)" checked>CHOICE真人(PA)</label><label><input type="checkbox" name="venue_withdraw[]" value="DB真人" checked>DB真人</label><label><input type="checkbox" name="venue_withdraw[]" value="BG真人">BG真人</label><label><input type="checkbox" name="venue_withdraw[]" value="BBIN真人" checked>BBIN真人</label><label><input type="checkbox" name="venue_withdraw[]" value="PT真人" checked>PT真人</label></span></div>
+        <div class="type" data-group><b>电子</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="奥丁电子" checked>奥丁电子</label><label><input type="checkbox" name="venue_withdraw[]" value="PP电子" checked>PP电子</label><label><input type="checkbox" name="venue_withdraw[]" value="PT电子" checked>PT电子</label><label><input type="checkbox" name="venue_withdraw[]" value="PG电子" checked>PG电子</label><label><input type="checkbox" name="venue_withdraw[]" value="JDB电子" checked>JDB电子</label><label><input type="checkbox" name="venue_withdraw[]" value="YGG电子(PA)" checked>YGG电子(PA)</label><label><input type="checkbox" name="venue_withdraw[]" value="BBIN电子" checked>BBIN电子</label></span></div>
+        <div class="type" data-group><b>捕鱼</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="PA捕鱼" checked>PA捕鱼</label><label><input type="checkbox" name="venue_withdraw[]" value="SG捕鱼" checked>SG捕鱼</label></span></div>
+        <div class="type" data-group><b>电竞</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="雷火电竞" checked>雷火电竞</label><label><input type="checkbox" name="venue_withdraw[]" value="DB电竞" checked>DB电竞</label><label><input type="checkbox" name="venue_withdraw[]" value="IM电竞" checked>IM电竞</label></span></div>
+        <div class="type" data-group><b>棋牌</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="奥丁棋牌" checked>奥丁棋牌</label><label><input type="checkbox" name="venue_withdraw[]" value="瓦力棋牌" checked>瓦力棋牌</label><label><input type="checkbox" name="venue_withdraw[]" value="DB棋牌" checked>DB棋牌</label><label><input type="checkbox" name="venue_withdraw[]" value="开元棋牌" checked>开元棋牌</label><label><input type="checkbox" name="venue_withdraw[]" value="云游棋牌" checked>云游棋牌</label><label><input type="checkbox" name="venue_withdraw[]" value="AUG棋牌" checked>AUG棋牌</label></span></div>
+        <div class="type" data-group><b>彩票</b><span class="ops"><button type="button" data-act="all">全选</button><button type="button" data-act="inv">反选</button></span><span class="list"><label><input type="checkbox" name="venue_withdraw[]" value="彩票">彩票</label></span></div>
+      </td></tr>
+    </table>
+    </div>
+    <div class="note"><ol>
+      <li><b>按类型分行</b>：每个类型占一行，继续使用后台原生勾选框。</li>
+      <li><b>全选、反选</b>：每行的按钮只作用于该类型；字段名下方的按钮作用于整个字段。先全选再反选，即为清空。</li>
+    </ol></div>
+  </section>
+
+  <section class="plan" id="plan2">
+    <h2>方案2<span>类型标签 + 浮层，每个字段只占两行</span></h2>
+    <div class="card">
+      <div class="row"><div class="label">出款流水场馆：</div><div class="field"><div class="vp" id="venue1"></div><div class="hint">在所选场馆的投注，可用于完成彩金的出款流水要求</div></div></div>
+    </div>
+    <div class="note"><ol>
+      <li><b>类型的三种状态</b>：对勾+蓝底 = 该类全部选中；横杠+黄底 = 只选中一部分；空框+白底 = 全部未选。状态随勾选情况自动变化，仅用于显示。</li>
+      <li><b>点击类型前的方框</b>：对勾 → 整类取消；横杠或空框 → 整类选中。</li>
+      <li><b>选择具体场馆</b>：点类型名称或数量打开浮层，浮层不撑高页面；点空白处或按 Esc 关闭，勾选即时生效。</li>
+      <li><b>搜索与批量</b>：可按名称搜索场馆；字段旁的全选、反选、清空作用于全部场馆，浮层内的只作用于浮层中列出的场馆。</li>
+    </ol></div>
+  </section>
+</div>
+<script>
+/* ===== 方案1：全选、反选 ===== */
+document.addEventListener('click', function (e) {
+  var act = e.target.getAttribute('data-act');
+  if (!act) return;
+  var boxes = e.target.closest('[data-group]').querySelectorAll('input[type=checkbox]');
+  for (var i = 0; i < boxes.length; i++) boxes[i].checked = act === 'all' ? true : !boxes[i].checked;
+});
+</script>
+<script>
+/* ===== 方案2：场馆选择组件 ===== */
+/* 场馆归类与排序：调整时只改这里 */
+const TYPES = {
+  '体育':['自营体育', 'IM体育', '熊猫体育', 'FB体育'],
+  '真人':['瓦力真人', 'CHOICE真人(PA)', 'DB真人', 'BG真人', 'BBIN真人', 'PT真人'],
+  '电子':['奥丁电子', 'PP电子', 'PT电子', 'PG电子', 'JDB电子', 'YGG电子(PA)', 'BBIN电子'],
+  '捕鱼':['PA捕鱼', 'SG捕鱼'],
+  '电竞':['雷火电竞', 'DB电竞', 'IM电竞'],
+  '棋牌':['奥丁棋牌', '瓦力棋牌', 'DB棋牌', '开元棋牌', '云游棋牌', 'AUG棋牌'],
+  '彩票':['彩票']
+};
+const ALL = Object.values(TYPES).flat();
+const el = (t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; if(t==='button') e.type='button'; return e; };
+
+function venuePicker(id, name, off){
+  const root=document.getElementById(id), line=el('div','vp-line'), sum=el('div','vp-sum'), pop=el('div','pop');
+  let sel=new Set(ALL.filter(v=>!off.includes(v))), openPill=null, boxes=[];
+  const api={name, get:()=>sel, close};
+  sum.setAttribute('aria-live','polite'); pop.hidden=true;
+
+  function commit(next){ sel=next; paint(); }
+  function setMany(list,mode){
+    const n=new Set(sel);
+    list.forEach(v=>{ (mode==='all'||(mode==='inv'&&!sel.has(v))) ? n.add(v) : n.delete(v); });
+    if(n.size!==sel.size||[...n].some(v=>!sel.has(v))) commit(n);
+  }
+  function bulkLinks(getList,label){
+    return [['全选','all'],['反选','inv'],['清空','none']].map(([t,m])=>{
+      const b=el('button','lnk',t); b.setAttribute('aria-label',label+t); b.onclick=()=>setMany(getList(),m); return b; });
+  }
+  const pills=Object.entries(TYPES).map(([type,list])=>{
+    const p=el('span','pill'), l=el('label'), c=el('input'), b=el('button'), n=el('span','n');
+    c.type='checkbox'; c.title='整类勾选 / 取消'; c.setAttribute('aria-label',name+' '+type+' 整类勾选');
+    c.onchange=()=>setMany(list,c.checked?'all':'none');
+    b.setAttribute('aria-expanded','false');
+    b.append(el('span','',type),n,el('span','car'));
+    b.onclick=()=>{ const same=openPill===p; close(); if(!same){ q.value=''; open(type,list,p,b); } };
+    l.append(c); p.append(l,b); line.append(p);
+    return {p,c,b,n,list};
+  });
+  const q=el('input','vp-q'); q.type='text'; q.placeholder='搜索场馆'; q.setAttribute('aria-label',name+' 搜索场馆');
+  q.oninput=q.onfocus=()=>{
+    const k=q.value.trim().toLowerCase(); close(); if(!k) return;
+    open(`搜索「${q.value.trim()}」`, ALL.filter(v=>v.toLowerCase().includes(k)), q);
+  };
+  const all=el('span','vp-all'); all.append(...bulkLinks(()=>ALL,name+' 全部')); 
+
+  function open(title,list,anchor,btn){
+    pickers.forEach(x=>x!==api&&x.close());
+    const h=el('div','pop-h'), body=el('div','pop-b'); boxes=[];
+    h.append(el('b','',title)); if(list.length) h.append(...bulkLinks(()=>list,title));
+    list.forEach(v=>{ const l=el('label'), c=el('input'); c.type='checkbox';
+      c.onchange=()=>{ const n=new Set(sel); c.checked?n.add(v):n.delete(v); commit(n); };
+      l.append(c,el('span','',v)); body.append(l); boxes.push([v,c]); });
+    if(!list.length) body.append(el('div','e','没有找到该场馆'));
+    pop.replaceChildren(h,body); pop.hidden=false;
+    pop.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px';
+    pop.style.left=Math.max(0,Math.min(anchor.offsetLeft,root.clientWidth-pop.offsetWidth))+'px';
+    if(btn){ openPill=anchor; anchor.classList.add('open'); btn.setAttribute('aria-expanded','true'); anchor.after(pop); } else root.append(pop);
+    paint();
+  }
+  function close(){
+    pop.hidden=true; boxes=[];
+    if(openPill){ openPill.classList.remove('open'); openPill.querySelector('button').setAttribute('aria-expanded','false'); openPill=null; }
+  }
+  function paint(){
+    pills.forEach(({p,c,n,list})=>{ const k=list.filter(v=>sel.has(v)).length;
+      c.checked=k===list.length; c.indeterminate=k>0&&k<list.length; n.textContent=`${k}/${list.length}`;
+      p.classList.toggle('full',k===list.length); p.classList.toggle('part',k>0&&k<list.length); });
+    boxes.forEach(([v,c])=>c.checked=sel.has(v));
+    sum.replaceChildren('已选 ',el('b','',sel.size),` / ${ALL.length}`);
+  }
+  api.root=root;
+  const foot=el('div','vp-foot'), tools=el('div','vp-tools'); tools.append(q,all); foot.append(sum,tools); root.append(line,foot,pop); paint();
+  return api;
+}
+const pickers=[];
+pickers.push(venuePicker('venue1','出款流水场馆',["BG真人", "彩票"])); /* 末尾数组为演示用的默认未勾选场馆 */
+document.addEventListener('pointerdown',e=>pickers.forEach(p=>{ if(!p.root.contains(e.target)) p.close(); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') pickers.forEach(p=>p.close()); });
+</script>
+</body>
+</html>
