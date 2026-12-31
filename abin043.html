@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提款加赠后台配置原型</title>
+<style>
+  :root{
+    --bar:#3b4b87;
+    --bar-dark:#2f3c6e;
+    --border:#c7ccdb;
+    --bg:#eef0f6;
+    --panel:#ffffff;
+    --text:#2b2f3a;
+    --muted:#767c8c;
+    --accent:#3b6ff0;
+    --accent-soft:#eaf0ff;
+    --warn:#b4530a;
+    --warn-bg:#fdf1e6;
+    --ok:#1a7f4b;
+    --danger:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  @media(max-width:720px){.row{flex-direction:column;gap:4px}.label{width:auto}.field{width:100%}.w-l,.w-m{width:100%}.dual-toggle{flex-wrap:wrap}}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:13px;
+  }
+  .topbar{
+    background:var(--bar);
+    color:#fff;
+    padding:10px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar .crumb{font-size:13px;opacity:.9;}
+  .topbar .crumb b{font-weight:600;}
+  .topbar .back{
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.3);
+    color:#fff;
+    padding:5px 12px;
+    border-radius:3px;
+    font-size:12px;
+  }
+  .wrap{max-width:1180px;margin:18px auto;padding:0 20px 60px;}
+  .section{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:4px;
+    margin-bottom:18px;
+    overflow:hidden;
+  }
+  .section-head{
+    background:var(--bar);
+    color:#fff;
+    padding:9px 14px;
+    font-weight:600;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .section-head .tag{
+    font-weight:400;
+    font-size:11px;
+    background:rgba(255,255,255,.18);
+    padding:2px 8px;
+    border-radius:10px;
+  }
+  .section-body{padding:16px 20px;}
+  .row{
+    display:flex;
+    align-items:flex-start;
+    padding:9px 0;
+    border-bottom:1px dashed #e6e8f0;
+    gap:14px;
+  }
+  .row:last-child{border-bottom:none;}
+  .label{
+    width:220px;
+    flex-shrink:0;
+    padding-top:6px;
+    color:#40465a;
+  }
+  .label .req{color:var(--danger);margin-right:3px;}
+  .field{flex:1;}
+  input[type=text], input[type=number], select{
+    border:1px solid #cfd4e2;
+    border-radius:3px;
+    padding:6px 8px;
+    font-size:13px;
+    background:#fff;
+    color:var(--text);
+    font-family:inherit;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);
+  }
+  .w-s{width:110px;}
+  .w-m{width:220px;}
+  .w-l{width:400px;}
+  .hint{color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.5;}
+  .radio-group label{margin-right:18px;font-size:13px;}
+  .radio-group input{margin-right:4px;vertical-align:-1px;}
+  .checks{display:flex;flex-wrap:wrap;gap:10px 18px;}
+  .checks label{font-size:13px;white-space:nowrap;}
+  .checks input{margin-right:4px;}
+  .dual-toggle{display:flex;gap:36px;align-items:flex-start;}
+  .dual-toggle .tgroup{display:flex;flex-direction:column;gap:6px;}
+  .dual-toggle .tlabel{font-size:11.5px;color:var(--muted);}
+
+  table.rule-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:6px;
+  }
+  table.rule-table th{
+    background:#f2f4fa;
+    border:1px solid var(--border);
+    padding:7px 8px;
+    font-weight:600;
+    font-size:12.5px;
+    color:#40465a;
+  }
+  table.rule-table td{
+    border:1px solid var(--border);
+    padding:5px 8px;
+    text-align:center;
+  }
+  table.rule-table input{width:100%;text-align:center;}
+  table.rule-table .op{color:var(--danger);cursor:pointer;font-size:12px;}
+  table.rule-table .op:hover{text-decoration:underline;}
+  .add-row-btn{
+    margin-top:8px;
+    background:#fff;
+    border:1px solid var(--accent);
+    color:var(--accent);
+    padding:5px 14px;
+    border-radius:3px;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .add-row-btn:hover{background:var(--accent-soft);}
+
+  .subhead{
+    font-weight:600;
+    font-size:13px;
+    margin:22px 0 8px;
+    padding-left:9px;
+    border-left:3px solid var(--accent);
+  }
+  .subhead:first-child{margin-top:0;}
+
+  .exclude-list{
+    border:1px solid var(--border);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .exclude-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-bottom:1px solid #eef0f6;
+    font-size:12.5px;
+  }
+  .exclude-item:last-child{border-bottom:none;}
+  .exclude-item:nth-child(odd){background:#fafbfd;}
+  .exclude-item .dot{
+    width:6px;height:6px;border-radius:50%;flex-shrink:0;
+  }
+  .exclude-item .name{width:150px;flex-shrink:0;font-weight:600;color:#2b2f3a;}
+  .exclude-item .desc{flex:1;color:var(--muted);}
+  .status-pill{
+    flex-shrink:0;
+    font-size:11px;
+    padding:2px 9px;
+    border-radius:10px;
+    white-space:nowrap;
+  }
+  .status-confirmed{background:#e4f6ec;color:var(--ok);}
+  .status-pending{background:var(--warn-bg);color:var(--warn);}
+
+  .note-box{
+    background:var(--warn-bg);
+    border:1px solid #f0d3ae;
+    border-radius:4px;
+    padding:10px 14px;
+    font-size:12.5px;
+    color:#7a4a12;
+    line-height:1.7;
+    margin-top:10px;
+  }
+  .note-box b{color:var(--warn);}
+
+  .info-box{
+    background:#f4f6fb;
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:10px 14px;
+    font-size:12.5px;
+    color:#4a5062;
+    line-height:1.8;
+    margin-top:8px;
+  }
+
+  .footer-bar{
+    position:sticky;
+    bottom:0;
+    background:#fff;
+    border-top:1px solid var(--border);
+    padding:14px 20px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    box-shadow:0 -2px 8px rgba(0,0,0,.04);
+  }
+  .btn{
+    padding:8px 26px;
+    border-radius:3px;
+    font-size:13px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--text);
+  }
+  .btn-primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+
+  .placeholder-box{
+    border:1px dashed #cfd4e2;
+    border-radius:4px;
+    padding:30px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12.5px;
+    background:#fafbfd;
+  }
+
+  .ref-note{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:#f4f6fb;
+    border:1px solid var(--border);
+    border-left:3px solid #8892ab;
+    border-radius:4px;
+    padding:11px 14px;
+    margin:4px 0 18px;
+  }
+  .ref-note .ref-icon{font-size:15px;flex-shrink:0;line-height:1.5;}
+  .ref-note .ref-text{font-size:12.5px;color:#565d70;line-height:1.8;}
+  .ref-note .ref-text b{color:#2b2f3a;}
+  .proto-note{
+    max-width:1180px;
+    margin:0 auto 40px;
+    padding:0 20px;
+  }
+  .proto-note .inner{
+    background:#fff8e6;
+    border:1px solid #f0d78c;
+    border-radius:6px;
+    padding:14px 18px;
+    font-size:12.5px;
+    line-height:1.9;
+    color:#7a5c00;
+  }
+  .proto-note b{color:#7a5c00;}
+  .proto-note .tag{
+    display:inline-block;
+    background:#f0d78c;
+    color:#5c4400;
+    border-radius:3px;
+    padding:1px 6px;
+    font-size:11px;
+    margin-right:6px;
+    font-weight:600;
+  }
+  .proto-note ol{margin:8px 0 0;padding-left:20px;}
+  .proto-note li{margin-bottom:6px;}
+  .proto-note li:last-child{margin-bottom:0;}
+
+  /* ---- 本次新增 ---- */
+  .view-bar{
+    position:sticky;top:0;z-index:100;
+    background:#fff3d6;border-bottom:1px solid #e8c877;
+    padding:9px 20px;font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .view-bar .sim-label{font-weight:600;color:#7a5c00;margin-right:4px;}
+  .sim-btn{border:1px solid #d8b448;background:#fff;color:#7a5c00;padding:4px 12px;border-radius:3px;font-size:11.5px;cursor:pointer;font-family:inherit;}
+  .sim-btn.active{background:#f0c94d;color:#4a3600;font-weight:600;}
+  .sim-btn:hover{background:#fbe9b8;}
+  .view{display:none;}
+  .view.on{display:block;}
+  table.rule-table td.ro{background:#f7f8fb;color:#40465a;text-align:left;padding-left:12px;}
+  table.rule-table td.ro .eight{font-family:Consolas,"Courier New",monospace;font-weight:700;color:var(--bar);letter-spacing:1px;}
+  table.rule-table input.err{border-color:var(--danger);background:#fdeaea;}
+  .lock{font-size:11px;color:var(--muted);}
+  .err-msg{color:var(--danger);font-size:11.5px;margin-top:6px;display:none;}
+  .sum-line{margin-top:8px;font-size:12px;color:#40465a;}
+  .sum-line b{color:var(--bar);}
+
+  /* 规则试算（原型辅助） */
+  .sim-box{margin-top:22px;border:1px dashed #e0bf5a;background:#fffbef;border-radius:4px;padding:12px 14px;}
+  .sim-box .sim-title{font-weight:600;color:#7a5c00;font-size:12.5px;margin-bottom:4px;}
+  .sim-box .sim-desc{font-size:11.5px;color:#8a7440;line-height:1.7;margin-bottom:8px;}
+  .sim-box table.rule-table th{background:#fbf1d2;}
+  .sim-box table.rule-table td{background:#fff;}
+  .res{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+  .res-ok{background:#e4f6ec;color:var(--ok);}
+  .res-void{background:#fdeaea;color:var(--danger);}
+  .res-skip{background:#f1f2f6;color:#767c8c;}
+  .sim-total{margin-top:10px;font-size:12.5px;color:#5c4400;}
+  .sim-total b{color:#4a3600;}
+
+  /* 申请参与列表（沿用现有页面样式） */
+  .legacy-head{background:#f4f5ef;border:1px solid #9fb0c8;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .legacy-head .t{font-weight:700;font-size:13.5px;}
+  .legacy-head .t span{color:#d62a2a;}
+  .legacy-btn{border:1px solid #9fb0c8;background:#fff;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .legacy-filter{background:#f4f5ef;border:1px solid #9fb0c8;padding:9px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;}
+  .legacy-filter input{padding:3px 6px;font-size:12px;}
+  .legacy-filter .lk{color:#1f4e8c;cursor:pointer;}
+  .legacy-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #1d8a9e;}
+  .legacy-table th{background:#8ea3c4;color:#fff;font-weight:600;padding:8px;font-size:12.5px;}
+  .legacy-table td{text-align:center;padding:8px;font-size:12.5px;border-bottom:1px solid #eef0f4;}
+  .legacy-pager{background:#fff;border:1px solid #1d8a9e;border-top:none;padding:8px 10px;font-size:12px;}
+  .keep-tag{display:inline-block;background:#e4f6ec;color:var(--ok);font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;font-weight:400;}
+  .list-mock{width:100%;border-collapse:collapse;background:#fff;margin-bottom:14px;}
+  .list-mock th{background:#f2f4fa;border:1px solid var(--border);padding:7px;font-size:12px;}
+  .list-mock td{border:1px solid var(--border);padding:8px;font-size:12px;text-align:center;}
+  .list-mock .ops span{color:#1f4e8c;text-decoration:underline;margin:0 3px;cursor:pointer;}
+  .list-mock .ops span.hl{outline:2px solid var(--danger);outline-offset:2px;}
+  .chan-fixed{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .chan{background:#f2f4fa;border:1px solid var(--border);border-radius:3px;padding:4px 10px;font-size:12.5px;color:#40465a;}
+  input.err{border-color:var(--danger)!important;background:#fdeaea;}
+  /* 判定示例：独立色系（青绿），仅供开发参考 */
+  .dev-ref{margin-top:22px;border:1px solid #7cc4bd;background:#f0faf8;border-radius:4px;padding:12px 14px;}
+  .dev-head{font-weight:600;color:#0d5f57;font-size:13px;margin-bottom:4px;}
+  .dev-tag{font-weight:400;font-size:11px;background:#0f766e;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px;}
+  .dev-desc{font-size:11.5px;color:#3c6f6a;line-height:1.7;margin-bottom:8px;}
+  .dev-scroll{overflow-x:auto;}
+  .dev-table{width:100%;min-width:860px;border-collapse:collapse;}
+  .dev-table th{background:#d5efeb;border:1px solid #9fd3cc;padding:7px 6px;font-size:12px;color:#0d5f57;}
+  .dev-table td{background:#fff;border:1px solid #c3e5e0;padding:4px 6px;text-align:center;font-size:12.5px;}
+  .dev-table input,.dev-table select{width:100%;text-align:center;padding:4px;}
+  .dev-table .op{color:var(--danger);cursor:pointer;font-size:12px;}
+  .dev-add{margin-top:8px;background:#fff;border:1px solid #0f766e;color:#0f766e;padding:5px 14px;border-radius:3px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .dev-total{margin-top:10px;font-size:12.5px;color:#0d5f57;line-height:1.8;}
+  .dev-total b{color:#063f3a;}
+  .quota{background:#fff;border:1px solid #c3e5e0;border-radius:3px;padding:8px 12px;margin-bottom:8px;}
+  .q-txt{font-size:12.5px;color:#0d5f57;margin-bottom:6px;}
+  .q-txt b{color:#063f3a;}
+  .q-full{background:#fde2e2;color:#b42318;font-size:11px;padding:1px 8px;border-radius:10px;}
+  .q-bg{height:8px;background:#e3f3f0;border-radius:4px;overflow:hidden;}
+  .q-fg{height:100%;background:#14a094;transition:width .2s;}
+  .q-fg.full{background:#d9534f;}
+  .dev-table td.acc{color:#0d5f57;font-size:12px;}
+  .fixed-chk{accent-color:#3b6ff0;cursor:default;}
+  .dev-head{display:flex;align-items:center;}
+  .dev-toggle{margin-left:auto;background:#fff;border:1px solid #0f766e;color:#0f766e;padding:2px 12px;border-radius:3px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:400;}
+  .dev-toggle:hover{background:#d5efeb;}
+  .res-cut{background:#fff3d6;color:#7a5c00;}
+  .tier-table{width:100%;max-width:460px;border-collapse:collapse;}
+  .tier-table th{background:#f2f4fa;border:1px solid var(--border);padding:7px;font-size:12px;font-weight:600;}
+  .tier-table td{border:1px solid var(--border);padding:5px 8px;text-align:center;font-size:12.5px;}
+  .tier-table input{width:100%;text-align:center;}
+  .res-fail{background:#fde2e2;color:#b42318;}
+  .q-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .q-row:last-child{margin-bottom:0;}
+  .q-row .q-txt{margin:0;min-width:330px;}
+  .q-row .q-bg{flex:1;}
+:root{--line:#dfe3ea;--txt:#2b3140;--sub:#6a7080;--blue:#3b6ff0}
+button{font-family:inherit}
+.section{overflow:visible}
+.vp .vp-foot,.vp .vp-tools{flex-wrap:wrap}
+.tbox{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbox label{display:flex;align-items:center;gap:4px;margin-right:6px;cursor:pointer}.tin:disabled{background:#f1f2f6;color:#a7abba;cursor:not-allowed}
+.tpop{position:absolute;z-index:30;background:#fff;border:1px solid #c3c9d6;border-radius:4px;box-shadow:0 6px 22px rgba(30,40,70,.18);padding:8px;display:grid;grid-template-columns:repeat(3,56px);gap:4px}.tpop[hidden]{display:none}.tcol b{display:block;text-align:center;font-size:12px;font-weight:400;color:var(--sub);padding-bottom:4px}
+.tl{height:168px;overflow-y:auto;border:1px solid #eef0f6}.tl button{display:block;width:100%;height:28px;border:0;background:none;cursor:pointer;font-size:13px}.tl button:hover{background:#f3f6fd}.tl button.on{background:var(--blue);color:#fff}.tok{grid-column:1/-1;height:28px;border:0;border-radius:3px;background:var(--blue);color:#fff;cursor:pointer}
+.devnote{position:fixed;left:14px;top:38%;z-index:90;width:112px;padding:14px 9px 9px;background:#ffe98a;color:#4a3a00;transform:rotate(-2deg);box-shadow:3px 5px 12px rgba(70,55,0,.25);display:flex;flex-direction:column;gap:9px;font-family:"Kaiti SC",KaiTi,STKaiti,cursive}.devnote:before{content:"";position:absolute;left:34px;top:-8px;width:44px;height:16px;background:rgba(255,255,255,.65);border:1px dashed #d9c364;transform:rotate(3deg)}
+.devnote b{font-size:15px;text-align:center}.devnote i{font-size:12px;text-align:center;font-style:normal;color:#7a6400}.act-btn{border:2px dashed #8a7000;background:transparent;color:inherit;padding:7px 4px;font:inherit;font-size:14px;line-height:1.3;cursor:pointer;border-radius:14px 5px 16px 6px}.act-btn+.act-btn{border-radius:6px 15px 5px 13px;transform:rotate(2deg)}.act-btn.active{background:#e2492f;border:2px solid #e2492f;color:#fff}
+@media(max-width:1470px) and (min-width:721px){.wrap,.proto-note{margin-left:140px}}@media(max-width:720px){.devnote{top:auto;bottom:10px;left:8px}}
+  /* ===== 场馆选择组件 ===== */
+  .vp{position:relative;}
+  .vp-line{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .pill{display:inline-flex;align-items:stretch;border:1px solid #c9ced8;border-radius:3px;background:#fff;height:28px;}
+  .pill:hover{border-color:var(--blue);} .pill.open{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,111,240,.18);}
+  .pill label{display:flex;align-items:center;padding:0 3px 0 7px;cursor:pointer;}
+  .pill button{border:0;background:none;padding:0 6px 0 2px;cursor:pointer;font-size:12.5px;color:var(--txt);display:flex;align-items:center;gap:5px;}
+  .pill .n{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;}
+  .pill .car{width:0;height:0;border:4px solid transparent;border-top-color:#9aa1b0;border-bottom:0;}
+  .pill.full{background:#eef3ff;border-color:#b3c7fa;}
+  .pill.part{background:#fff8ea;border-color:#ecc97f;} .pill.part .n{color:#8a5a00;font-weight:600;}
+  .pill button:focus-visible{outline:none;} .pill:has(button:focus-visible){border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,111,240,.18);}
+  .vp input[type=checkbox]{margin:0;width:14px;height:14px;accent-color:var(--blue);cursor:pointer;}
+  .vp input.vp-q{width:104px;height:24px;padding:2px 7px;font-size:12px;}
+  .vp-foot{display:flex;gap:14px;align-items:center;margin-top:6px;} .vp-tools{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .lnk{border:0;background:none;padding:2px 0;color:var(--blue);cursor:pointer;font-size:12px;}
+  .lnk:hover{text-decoration:underline;}
+  .vp-all{display:flex;gap:10px;margin-left:4px;}
+  .vp-sum{font-size:12px;} .vp-sum b{font-variant-numeric:tabular-nums;}
+  .pop{position:absolute;z-index:30;width:470px;max-width:100%;background:#fff;border:1px solid #c3c9d6;border-radius:4px;box-shadow:0 6px 22px rgba(30,40,70,.18);}
+  .pop[hidden]{display:none;}
+  .pop-h{display:flex;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);} .pop-h b{margin-right:auto;}
+  .pop-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:2px 6px;padding:8px;max-height:270px;overflow:auto;}
+  .pop-b label{display:flex;align-items:center;gap:6px;padding:4px;border-radius:2px;cursor:pointer;} .pop-b label:hover{background:#f3f6fd;}
+  .pop-b .e{padding:8px;color:var(--sub);grid-column:1/-1;}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+
+</style>
+</head>
+<body>
+<aside class="devnote" aria-label="开发切换参考"><b>开发切换参考</b><button type="button" class="act-btn" data-a="usdt" onclick="load('usdt')">USDT取款加赠</button><button type="button" class="act-btn" data-a="small" onclick="load('small')">小额提款专属福利</button><i>不做进后台</i></aside>
+<div class="topbar">
+  <div class="crumb">管理后台 &nbsp;/&nbsp; 活动管理 &nbsp;/&nbsp; <b>添加提款加赠活动</b></div>
+  <div class="back">返回活动列表</div>
+</div>
+<div class="wrap">
+
+  <!-- 1.基本信息 -->
+  <div class="section">
+    <div class="section-head">1.基本信息 <span class="tag">沿用现有组件</span></div>
+    <div class="section-body">
+
+      <div class="row">
+        <div class="label"><span class="req">*</span>活动名称：</div>
+        <div class="field"><input type="text" class="w-l" id="actName" value="" placeholder="请输入活动名称（后台）"></div>
+      </div>
+
+      <div class="row">
+        <div class="label"><span class="req">*</span>活动分类：</div>
+        <div class="field">
+          <select class="w-m"><option>体育优惠活动</option><option>存款优惠</option><option selected>其他</option></select>
+          <span style="margin-left:10px;font-size:12px;color:#3b6ff0;">设置活动分类</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label"><span class="req">*</span>活动展示时间：</div>
+        <div class="field">
+          <input type="text" class="w-m" placeholder="开始"> —
+          <input type="text" class="w-m" placeholder="结束"><div class="hint">活动展示于前台的起止时间</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label"><span class="req">*</span>活动起止时间：</div>
+        <div class="field">
+          <input type="text" class="w-m" placeholder="开始"> —
+          <input type="text" class="w-m" placeholder="结束">
+          <div class="hint">会员可报名、提款到账计入的时间范围；两个活动均为长期</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">注册起止时间：</div>
+        <div class="field">
+          <input type="text" class="w-m" placeholder="开始"> —
+          <input type="text" class="w-m" placeholder="结束">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">总代是否可参与活动：</div>
+        <div class="field"><div class="radio-group">
+          <label><input type="radio" name="agent">是</label>
+          <label><input type="radio" name="agent" checked>否</label>
+        </div></div>
+      </div>
+
+      <div class="row">
+        <div class="label">是否推荐到活动公告处：</div>
+        <div class="field"><div class="radio-group">
+          <label><input type="radio" name="promo">推荐</label>
+          <label><input type="radio" name="promo" checked>不推荐</label>
+        </div></div>
+      </div>
+
+      <div class="row">
+        <div class="label">是否自我互斥：</div>
+        <div class="field">
+          <div class="radio-group">
+            <label><input type="radio" name="exclu">自我互斥</label>
+            <label><input type="radio" name="exclu" checked>不自我互斥</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">是否启用VIP用户参与限制：</div>
+        <div class="field">
+          <div class="radio-group">
+            <label><input type="radio" name="vipLimit" onchange="toggleVip(true)">是</label>
+            <label><input type="radio" name="vipLimit" checked onchange="toggleVip(false)">否</label>
+          </div>
+          <div id="vipPick" style="display:none;margin-top:6px;">
+            <select class="w-s"><option>VIP1</option><option>VIP2</option><option>VIP3</option><option>VIP4</option><option>VIP5</option></select>
+            <span class="hint" style="display:inline;">起始等级，该等级及以上会员可参与</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label"><span class="req">*</span>活动领取方式：</div>
+        <div class="field">
+          <select class="w-m">
+            <option>后台审核后前台手动领取</option>
+            <option>后台自动领取</option>
+            <option>前台手动领取</option>
+            <option>前台申请后手动领取</option>
+            <option selected>前台申请后自动发放</option>
+            <option>前台申请固定金额后自动发放</option>
+          </select>
+          <div class="hint">会员在提款到账当日报名，次日12:00前自动派发</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">是否禁止同IP用户参与：</div>
+        <div class="field"><div class="radio-group">
+          <label><input type="radio" name="ipLimit">是</label>
+          <label><input type="radio" name="ipLimit" checked>否</label>
+        </div></div>
+      </div>
+
+      <div class="row">
+        <div class="label">出款流水场馆：</div><div class="field"><div class="vp" id="venue1"></div><div class="hint" id="venueHint"></div></div>
+      </div>
+
+      <div class="row">
+        <div class="label">出款流水：</div>
+        <div class="field">
+          <select class="w-m"><option>全部流水</option><option selected>有效流水</option></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">是否开启活动分端参与：</div>
+        <div class="field">
+          <div class="dual-toggle">
+            <div class="tgroup">
+              <div class="tlabel">只有登录PC客户端可参与</div>
+              <div class="radio-group">
+                <label><input type="radio" name="pc">是</label>
+                <label><input type="radio" name="pc" checked>否</label>
+              </div>
+            </div>
+            <div class="tgroup">
+              <div class="tlabel">只有登录手机客户端可参与</div>
+              <div class="radio-group">
+                <label><input type="radio" name="mobile">是</label>
+                <label><input type="radio" name="mobile" checked>否</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">周期：</div>
+        <div class="field">
+          <div class="radio-group">
+            <label><input type="radio" name="cycle" checked>日</label>
+            <label><input type="radio" name="cycle">周</label>
+            <label><input type="radio" name="cycle">月</label>
+            <label><input type="radio" name="cycle">整周期</label>
+          </div><div class="hint">每日统计前一自然日的数据并派发</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">参与限制：</div>
+        <div class="field">
+          <div class="checks">
+            <label><input type="checkbox">外部代理模式</label>
+            <label><input type="checkbox" checked>散客模式</label>
+            <label><input type="checkbox">内部代理模式</label>
+            <label><input type="checkbox">代理推荐人</label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <!-- 2.活动规则和派奖策略 -->
+  <div class="section"><div class="section-head">2.活动规则和派奖策略 <span class="tag">本次新增</span></div><div class="section-body">
+    <div class="subhead">2.1 参与条件</div>
+    <div class="row"><div class="label"><span class="req">*</span>提款渠道：</div><div class="field"><div class="checks" id="chan"></div>
+      <div class="hint">可多选；多个渠道合并计算每日上限</div><div class="err-msg" id="e_chan">请至少选择一个渠道</div></div></div>
+    <div class="row"><div class="label">单笔发起金额（元）：</div><div class="field">
+      ≥ <input type="text" class="w-s" id="min" placeholder="不限"> &nbsp;且&nbsp; ≤ <input type="text" class="w-s" id="max" placeholder="不限">
+      <div class="hint">按会员单笔发起的提款金额判断，不按到账金额，也不按当日累计；不填为不限</div><div class="err-msg" id="e_amt"></div></div></div>
+    <div class="row"><div class="label">提款发起时间：</div><div class="field">
+      <div class="tbox"><label><input type="checkbox" id="tw"> 指定时间段</label><input type="text" class="w-s tin" id="t1" autocomplete="off" aria-label="开始时间"> — <input type="text" class="w-s tin" id="t2" autocomplete="off" aria-label="结束时间"><div class="tpop" id="tpop" hidden></div></div>
+      <div class="hint">不勾选默认全天。勾选后点击选择，也可直接输入数字自动补全</div><div class="err-msg" id="e_tw">请填写正确的时间，且结束须晚于开始</div></div></div>
+    <div class="subhead">2.2 彩金与流水</div>
+    <div class="row"><div class="label"><span class="req">*</span>加赠比例：</div><div class="field"><input type="text" class="w-s" id="rate"> %
+      <div class="hint">单笔彩金 = 成功到账金额 × 比例，保留两位小数，第三位起舍去；拆单时只算成功的部分</div><div class="err-msg" id="e_rate">请输入大于0的数字，最多2位小数</div></div></div>
+    <div class="row"><div class="label"><span class="req">*</span>每日彩金上限：</div><div class="field"><input type="text" class="w-s" id="cap"> 元
+      <div class="hint">同一会员同一统计日的合计上限，超过按上限派发</div><div class="err-msg" id="e_cap">请输入大于0的整数</div></div></div>
+    <div class="row"><div class="label"><span class="req">*</span>出款流水倍数：</div><div class="field"><input type="text" class="w-s" id="flow"> 倍
+      <div class="hint">出款流水 = 实际派发彩金 × 倍数，不含提款本金；填0为无需流水</div><div class="err-msg" id="e_flow">请输入大于等于0的整数</div></div></div>
+    <div class="info-box"><b>报名与派发规则（系统固定，不做后台配置项）</b><br>
+      · 参与条件看发起：渠道、单笔发起金额、发起时间都符合才计入。<br>
+      · 彩金看到账：按成功到账金额计算；拆单后部分成功的，只算成功的部分。<br>
+      · 会员须在提款到账当日 00:00:00~23:59:59 内报名，到账前后报名均可；报名仅当日有效。<br>
+      · 统计日按实际到账时间归属，次日12:00前自动派发，每个活动每日合并为一笔。<br>
+      · 以脚本执行时读取的配置为准；同一会员、同一统计日、同一活动只派发一次。</div>
+    <div class="dev-ref"><div class="dev-head">判定示例 <span class="dev-tag">仅供开发参考，不做进后台</span><button type="button" class="dev-toggle" id="devBtn" aria-expanded="false" onclick="toggleDev()">展开</button></div>
+      <div id="devBody" hidden>
+      <div class="dev-desc">以下均假设会员已在到账当日报名，结果按当前页面配置实时计算。</div>
+      <div class="dev-scroll"><table class="dev-table"><thead><tr><th style="width:13%">场景</th><th style="width:25%">发起</th><th style="width:19%">当日到账</th><th>计入笔数</th><th>各笔彩金合计</th><th>派发彩金</th><th>出款流水</th></tr></thead><tbody id="cases"></tbody></table></div></div></div>
+  </div></div>
+
+  <!-- 3.其他信息 -->
+  <div class="section">
+    <div class="section-head">3.其他信息 <span class="tag">基本不改动，沿用现有组件</span></div>
+    <div class="section-body">
+      <div class="placeholder-box">
+        位置排序 / PC活动封面图片 / 活动图片 / H5活动图片 / H5活动详情图 / 活动详情富文本编辑器<br>
+        —— 沿用现有后台字段结构，本次不做调整，此处省略展示 ——
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:10px;"><button class="btn btn-primary" onclick="save()">保存</button><button class="btn">取消</button></div>
+</div>
+<div id="toast" role="status" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);color:#fff;padding:9px 18px;border-radius:3px;z-index:200;display:none"></div>
+<div class="proto-note"><div class="inner"><div><span class="tag">原型说明</span></div><ol>
+<li><b>模板兼容：</b>两个活动用同一模板分别新建，差异全部由「2.活动规则和派奖策略」的配置体现。</li>
+<li><b>校验：</b>不通过时标红并禁止保存。金额上下限可不填，填写时上限不得小于下限；发起时间不勾选为全天，勾选后起止必填且结束晚于开始；流水倍数允许为0。</li>
+<li><b>发起与到账：</b>发起金额和发起时间决定能否参与；到账金额决定彩金多少，到账时间决定归属哪个统计日。</li>
+<li><b>记录：</b>报名记录看「申请参与列表」，派发结果看「活动派奖记录」，均沿用现有页面。</li>
+<li><b>与前端的关系：</b>本页规则配置数值不下发前端；前端图片由「3.其他信息」更换，报名按钮由「活动领取方式」控制。</li></ol></div></div>
+<script>
+/* 默认配置与计算规则：后台与日脚本一致 */
+const CHANS=['USDT取款','银行卡提款','通用提现','支付宝提款'];
+const DEF={
+ usdt:{name:'USDT取款加赠',chan:['USDT取款'],min:'100',max:'',tw:false,t1:'00:00:00',t2:'23:59:59',rate:'0.5',cap:'888',flow:'3'},
+ small:{name:'小额提款专属福利',chan:['银行卡提款','通用提现','支付宝提款'],min:'',max:'500',tw:true,t1:'00:00:00',t2:'06:59:59',rate:'4',cap:'100',flow:'0'}
+};
+const cents=v=>Math.round(Number(v)*100);
+const yuan=c=>(c/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* 订单 = [渠道, 发起金额, 发起时间, 当日成功到账金额(不填则等于发起金额), 到账说明] */
+const paid=o=>cents(o[3]===undefined?o[1]:o[3]);
+/* 参与条件只看发起金额和发起时间。返回不计入的原因；空字符串表示计入 */
+function why(o,c){
+ if(!c.chan.includes(o[0]))return '渠道不符';
+ if(c.min!==''&&cents(o[1])<cents(c.min))return `发起金额低于${c.min}元`;
+ if(c.max!==''&&cents(o[1])>cents(c.max))return `发起金额超过${c.max}元`;
+ if(c.tw&&(o[2]<c.t1||o[2]>c.t2))return '不在发起时段';
+ return '';
+}
+/* 彩金按成功到账金额；金额以分、比例以万分之一计算，避免浮点误差 */
+const bonus=(o,rate)=>Math.floor(paid(o)*cents(rate)/10000);
+function calc(list,c){
+ const ok=list.filter(o=>!why(o,c)&&paid(o)>0),raw=ok.reduce((s,o)=>s+bonus(o,c.rate),0),pay=Math.min(raw,cents(c.cap));
+ return {n:ok.length,amt:ok.reduce((s,o)=>s+paid(o),0),raw,pay,flow:pay*Number(c.flow),capped:raw>=cents(c.cap)};
+}
+/* 场馆归类与排序：调整时只改这里 */
+const TYPES = {
+  '体育':['杏彩体育(OBG)', '杏彩体育(FB)', '杏彩体育(IM)', '奥丁(杏彩体育)', '杏彩体育旗舰(IM)', '杏彩体育旗舰(FB)', '杏彩体育旗舰(OBG)', '奥丁(杏彩体育旗舰)', 'IMSB体育', 'IM体育', 'PM体育', 'FB体育', '奥丁体育', '沙巴(杏彩体育)', '沙巴体育', 'BTI体育', 'BC体育', 'BTIOW体育'],
+  '真人':['瓦力真人', 'AG真人', 'PM真人', 'BG真人', 'BBIN真人', 'PT真人', 'WM真人', 'VR真人', 'SEXY真人', 'PT2真人'],
+  '电子':['奥丁电子', 'PP电子', 'PT电子', 'PG电子', 'JDB电子', 'AG电子', 'BBIN电子', '奥丁电子(旧)', 'CQ9', 'MG电子'],
+  '捕鱼':['AG捕鱼', 'SG捕鱼'],
+  '电竞':['LH体育', 'PM电竞', 'IM电竞', 'AVIA泛亚'],
+  '棋牌':['奥丁棋牌', '瓦力棋牌', 'PM棋牌', '开元棋牌', 'YY棋牌', 'KGAME棋牌', 'AU棋牌', '幸运棋牌', 'VA棋牌', '特兔棋牌'],
+  '彩票':['彩票', '双赢彩票游戏'],
+  '其他':['杏吧', 'Q4']
+};
+const ALL = Object.values(TYPES).flat();
+const el = (t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; if(t==='button') e.type='button'; return e; };
+
+function venuePicker(id, name, off){
+  const root=document.getElementById(id), line=el('div','vp-line'), sum=el('div','vp-sum'), pop=el('div','pop');
+  let sel=new Set(ALL.filter(v=>!off.includes(v))), openPill=null, boxes=[];
+  const api={name, get:()=>sel, close};
+  sum.setAttribute('aria-live','polite'); pop.hidden=true;
+
+  function commit(next){ sel=next; paint(); }
+  function setMany(list,mode){
+    const n=new Set(sel);
+    list.forEach(v=>{ (mode==='all'||(mode==='inv'&&!sel.has(v))) ? n.add(v) : n.delete(v); });
+    if(n.size!==sel.size||[...n].some(v=>!sel.has(v))) commit(n);
+  }
+  function bulkLinks(getList,label){
+    return [['全选','all'],['反选','inv'],['清空','none']].map(([t,m])=>{
+      const b=el('button','lnk',t); b.setAttribute('aria-label',label+t); b.onclick=()=>setMany(getList(),m); return b; });
+  }
+  const pills=Object.entries(TYPES).map(([type,list])=>{
+    const p=el('span','pill'), l=el('label'), c=el('input'), b=el('button'), n=el('span','n');
+    c.type='checkbox'; c.title='整类勾选 / 取消'; c.setAttribute('aria-label',name+' '+type+' 整类勾选');
+    c.onchange=()=>setMany(list,c.checked?'all':'none');
+    b.setAttribute('aria-expanded','false');
+    b.append(el('span','',type),n,el('span','car'));
+    b.onclick=()=>{ const same=openPill===p; close(); if(!same){ q.value=''; open(type,list,p,b); } };
+    l.append(c); p.append(l,b); line.append(p);
+    return {p,c,b,n,list};
+  });
+  const q=el('input','vp-q'); q.type='text'; q.placeholder='搜索场馆'; q.setAttribute('aria-label',name+' 搜索场馆');
+  q.oninput=q.onfocus=()=>{
+    const k=q.value.trim().toLowerCase(); close(); if(!k) return;
+    open(`搜索「${q.value.trim()}」`, ALL.filter(v=>v.toLowerCase().includes(k)), q);
+  };
+  const all=el('span','vp-all'); all.append(...bulkLinks(()=>ALL,name+' 全部')); 
+
+  function open(title,list,anchor,btn){
+    pickers.forEach(x=>x!==api&&x.close());
+    const h=el('div','pop-h'), body=el('div','pop-b'); boxes=[];
+    h.append(el('b','',title)); if(list.length) h.append(...bulkLinks(()=>list,title));
+    list.forEach(v=>{ const l=el('label'), c=el('input'); c.type='checkbox';
+      c.onchange=()=>{ const n=new Set(sel); c.checked?n.add(v):n.delete(v); commit(n); };
+      l.append(c,el('span','',v)); body.append(l); boxes.push([v,c]); });
+    if(!list.length) body.append(el('div','e','没有找到该场馆'));
+    pop.replaceChildren(h,body); pop.hidden=false;
+    pop.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px';
+    pop.style.left=Math.max(0,Math.min(anchor.offsetLeft,root.clientWidth-pop.offsetWidth))+'px';
+    if(btn){ openPill=anchor; anchor.classList.add('open'); btn.setAttribute('aria-expanded','true'); anchor.after(pop); } else root.append(pop);
+    paint();
+  }
+  function close(){
+    pop.hidden=true; boxes=[];
+    if(openPill){ openPill.classList.remove('open'); openPill.querySelector('button').setAttribute('aria-expanded','false'); openPill=null; }
+  }
+  function paint(){
+    pills.forEach(({p,c,n,list})=>{ const k=list.filter(v=>sel.has(v)).length;
+      c.checked=k===list.length; c.indeterminate=k>0&&k<list.length; n.textContent=`${k}/${list.length}`;
+      p.classList.toggle('full',k===list.length); p.classList.toggle('part',k>0&&k<list.length); });
+    boxes.forEach(([v,c])=>c.checked=sel.has(v));
+    sum.replaceChildren('已选 ',el('b','',sel.size),` / ${ALL.length}`);
+  }
+  api.root=root;
+  const foot=el('div','vp-foot'), tools=el('div','vp-tools'); tools.append(q,all); foot.append(sum,tools); root.append(line,foot,pop); paint();
+  return api;
+}
+const pickers=[];
+pickers.push(venuePicker('venue1','出款流水场馆',[]));
+document.addEventListener('pointerdown',e=>pickers.forEach(p=>{ if(!p.root.contains(e.target)) p.close(); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') pickers.forEach(p=>p.close()); });
+const $=id=>document.getElementById(id);
+const P='当日全部到账';
+const CASES={
+ usdt:[['刚好达标',[['USDT取款',100,'10:00:00']]],['未达门槛',[['USDT取款',99.99,'10:00:00']]],['单笔不累计',[['USDT取款',60,'10:00:00'],['USDT取款',60,'11:00:00']]],['小数舍去',[['USDT取款',1234.56,'10:00:00']]],
+  ['拆单部分成功',[['USDT取款',100,'10:00:00',60,'拆单：60元成功、40元失败']]],['触及每日上限',[['USDT取款',100000,'10:00:00'],['USDT取款',100000,'15:00:00']]],['渠道不符',[['银行卡提款',1000,'10:00:00']]]],
+ small:[['单笔最高',[['银行卡提款',500,'03:00:00']]],['超过金额上限',[['银行卡提款',500.01,'03:00:00']]],['时段内发起，时段外到账',[['支付宝提款',300,'06:59:59',300,'07:10:00全部到账']]],['时段外发起',[['支付宝提款',300,'07:00:00']]],
+  ['大额拆成小额',[['通用提现',1000,'03:00:00',1000,'拆单：2笔各500元成功']]],['拆单部分成功',[['通用提现',500,'03:00:00',200,'拆单：200元成功、300元失败']]],['渠道合并',[['银行卡提款',300,'01:00:00'],['支付宝提款',200,'02:00:00']]],
+  ['触及每日上限',Array.from({length:6},(_,i)=>['银行卡提款',500,`0${i}:30:00`])]]
+};
+let cur='usdt';
+$('chan').innerHTML=CHANS.map((c,i)=>`<label><input type="checkbox" id="ch${i}" value="${c}">${c}</label>`).join('');
+function read(){return {name:$('actName').value,chan:CHANS.filter((c,i)=>$('ch'+i).checked),min:$('min').value.trim(),max:$('max').value.trim(),
+ tw:$('tw').checked,t1:$('t1').value.trim(),t2:$('t2').value.trim(),rate:$('rate').value.trim(),cap:$('cap').value.trim(),flow:$('flow').value.trim()};}
+function fill(a,c){cur=a;$('actName').value=c.name;CHANS.forEach((x,i)=>$('ch'+i).checked=c.chan.includes(x));
+ ['min','max','t1','t2','rate','cap','flow'].forEach(k=>$(k).value=c[k]);$('tw').checked=c.tw;closeTime();
+ document.querySelectorAll('.act-btn').forEach(b=>b.classList.toggle('active',b.dataset.a===a));check();}
+function load(a){fill(a,DEF[a]);}
+function bad(ids,err,on,msg){ids.forEach(i=>$(i).classList.toggle('err',on));if(msg)$(err).textContent=msg;$(err).style.display=on?'block':'none';return on;}
+function check(){
+ const c=read(),dec=v=>/^\d+(\.\d{1,2})?$/.test(v)&&+v>0,tm=v=>/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(v);
+ $('venueHint').textContent=c.flow==='0'?'流水倍数为0时此项不生效':'在所选场馆的投注，可用于完成彩金的出款流水要求';
+ const f1=c.min!==''&&!dec(c.min),f2=c.max!==''&&!dec(c.max),gt=!f1&&!f2&&c.min!==''&&c.max!==''&&+c.min>+c.max;
+ ['t1','t2'].forEach(k=>$(k).disabled=!c.tw);
+ let e=false;
+ e=bad([],'e_chan',!c.chan.length)||e;
+ $('min').classList.toggle('err',f1);$('max').classList.toggle('err',f2||gt);
+ e=bad([],'e_amt',f1||f2||gt,gt?'上限不得小于下限':'请输入大于0的数字，最多2位小数，或留空')||e;
+ e=bad(['t1','t2'],'e_tw',c.tw&&!(tm(c.t1)&&tm(c.t2)&&c.t1<c.t2))||e;
+ e=bad(['rate'],'e_rate',!dec(c.rate))||e;
+ e=bad(['cap'],'e_cap',!/^[1-9]\d*$/.test(c.cap))||e;
+ e=bad(['flow'],'e_flow',!/^(0|[1-9]\d*)$/.test(c.flow))||e;
+ $('cases').innerHTML=e?'<tr><td colspan="7" style="color:var(--danger)">配置有误，修正后显示结果</td></tr>':CASES[cur].map(([n,l])=>{
+  const r=calc(l,c),many=l.length>2;
+  const d=many?`${l[0][0]} ${l.length}笔，各${yuan(cents(l[0][1]))}元<br>00:30~05:30发起`:l.map(o=>`${o[0]} ${yuan(cents(o[1]))}元，${o[2]}发起`).join('<br>');
+  const g=many?P:[...new Set(l.map(o=>o[4]||P))].join('<br>');
+  return `<tr><td>${n}</td><td>${d}</td><td>${g}</td><td>${r.n}</td><td>${yuan(r.raw)}</td><td><b>${r.pay?yuan(r.pay):'不派发'}</b>${r.raw>r.pay?'（按上限）':''}</td><td>${yuan(r.flow)}</td></tr>`;}).join('');
+ return !e;
+}
+function save(){const ok=check(),t=$('toast');t.textContent=ok?'已保存':'保存失败：请修正标红的配置项';t.style.background=ok?'#2b3140':'#c23b3b';t.style.display='block';clearTimeout(save.t);save.t=setTimeout(()=>t.style.display='none',2000);}
+function toggleDev(){const b=$('devBody');b.hidden=!b.hidden;$('devBtn').textContent=b.hidden?'展开':'收起';$('devBtn').setAttribute('aria-expanded',String(!b.hidden));}
+document.addEventListener('input',check);
+/* ---------- 时间组件：下拉选择 + 快捷输入自动补全 ---------- */
+let tCur=null;
+const pop=$('tpop'),pad=n=>String(n).padStart(2,'0');
+/* 可输入 7、659、0659、065959、6:59；开始时间缺省补00，结束时间缺省分秒补59 */
+function norm(v,end){
+ let p;v=v.trim().replace(/[：.\s]/g,':');
+ if(v.includes(':'))p=v.split(':');
+ else{if(!/^\d{1,6}$/.test(v))return null;if(v.length%2)v='0'+v;p=v.match(/../g);}
+ while(p.length<3)p.push(end?'59':'00');
+ if(p.length!==3||p.some(x=>!/^\d{1,2}$/.test(x))||+p[0]>23||+p[1]>59||+p[2]>59)return null;
+ return p.map(x=>pad(+x)).join(':');
+}
+const good=v=>/^\d\d:\d\d:\d\d$/.test(v)?v.split(':'):null;
+function openTime(i){
+ tCur=i;const now=good(i.value)||['00','00','00'];
+ pop.innerHTML=['时','分','秒'].map((n,k)=>`<div class="tcol"><b>${n}</b><div class="tl">${Array.from({length:k?60:24},(_,x)=>`<button type="button" tabindex="-1" data-k="${k}" data-v="${pad(x)}">${pad(x)}</button>`).join('')}</div></div>`).join('')+'<button type="button" class="tok">确定</button>';
+ pop.hidden=false;pop.style.left=i.offsetLeft+'px';pop.style.top=(i.offsetTop+i.offsetHeight+4)+'px';mark(now,true);
+}
+function mark(p,scroll){pop.querySelectorAll('.tl').forEach((l,k)=>[...l.children].forEach(b=>{const on=b.dataset.v===p[k];b.classList.toggle('on',on);if(on&&scroll)l.scrollTop=b.offsetTop-l.offsetTop-56;}));}
+function closeTime(){pop.hidden=true;tCur=null;}
+['t1','t2'].forEach(k=>{const i=$(k);
+ i.onfocus=()=>openTime(i);i.onclick=()=>{if(pop.hidden)openTime(i);};
+ i.addEventListener('input',()=>{const n=good(i.value);if(n)mark(n,true);});
+ i.onblur=()=>{const n=norm(i.value,k==='t2');if(n)i.value=n;check();};
+ i.onkeydown=e=>{if(e.key==='Enter'){i.blur();closeTime();}if(e.key==='Tab')closeTime();};});
+pop.onpointerdown=e=>e.preventDefault();
+pop.onclick=e=>{const b=e.target;if(b.className==='tok'){tCur.blur();closeTime();return;}if(!b.dataset.v)return;
+ const p=good(norm(tCur.value,tCur.id==='t2')||'')||['00','00','00'];p[b.dataset.k]=b.dataset.v;tCur.value=p.join(':');mark(p);check();};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tbox'))closeTime();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTime();});
+load('usdt');
+
+</script>
+</body>
+</html>
